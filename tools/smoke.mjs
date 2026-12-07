@@ -63,7 +63,8 @@ for (const page of pages) {
   for (const el of document.querySelectorAll('[src], [href], source[srcset]')) {
     const raw = el.getAttribute('src') || el.getAttribute('srcset') || el.getAttribute('href');
     if (!raw || /^(https?:|mailto:|#|data:)/.test(raw)) continue;
-    const file = raw.includes('.') ? raw : `${raw}.html`;
+    const path = raw.split(/[?#]/)[0];
+    const file = path.includes('.') ? path : `${path}.html`;
     check(page, `asset resolves: ${raw}`, existsSync(file));
   }
 

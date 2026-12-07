@@ -204,7 +204,7 @@ function initPointer() {
   let over = null;
   let overDirty = false;
 
-  const tilt = { el: null, cfg: null, rect: null, x: 0, y: 0, toX: 0, toY: 0 };
+  const tilt = { el: null, cfg: null, rect: null, x: 0, y: 0, toX: 0, toY: 0, glare: null, rim: null, glareR: 0 };
   const magnet = { el: null, cfg: null, rect: null, x: 0, y: 0, toX: 0, toY: 0 };
 
   function start() {
@@ -236,7 +236,7 @@ function initPointer() {
     const shadow = tilt.el.querySelector('.shadow');
     if (shadow) shadow.style.transform = '';
     if (tilt.cfg.selector === '.card') body.classList.remove('on-card');
-    Object.assign(tilt, { el: null, cfg: null, rect: null, x: 0, y: 0, toX: 0, toY: 0 });
+    Object.assign(tilt, { el: null, cfg: null, rect: null, x: 0, y: 0, toX: 0, toY: 0, glare: null, rim: null, glareR: 0 });
   }
 
   function releaseMagnet() {
@@ -304,6 +304,25 @@ function initPointer() {
     if (awake) body.classList.add('cursor-on');
   });
 
+  // The glare and lit rim live in an element of their own inside the pane,
+  // made the first time the element is hovered. Touch screens never get one.
+  function lightsFor(el) {
+    const pane = el.querySelector(':scope > .pane');
+    if (!pane) return { glare: null, rim: null, glareR: 0 };
+
+    let lights = pane.querySelector(':scope > .lights');
+    if (!lights) {
+      lights = document.createElement('span');
+      lights.className = 'lights';
+      lights.setAttribute('aria-hidden', 'true');
+      lights.innerHTML = '<span class="glare"></span><span class="rim"><i></i></span>';
+      pane.prepend(lights);
+    }
+    // Half the .glare size in revork.css, so the frame never measures it.
+    const glareR = el.classList.contains('term-btn') ? 120 : 500;
+    return { glare: lights.firstElementChild, rim: lights.lastElementChild.firstElementChild, glareR };
+  }
+
   // Rebind both slots to whatever is under the pointer. Measuring here is
   // cheap: nothing has dirtied the layout since the last frame painted.
   function rebind() {
@@ -316,6 +335,7 @@ function initPointer() {
         tilt.rect = nextTilt.el.getBoundingClientRect();
         tilt.el = nextTilt.el;
         tilt.cfg = nextTilt.cfg;
+        Object.assign(tilt, lightsFor(nextTilt.el));
         nextTilt.el.classList.add('is-tracking');
         if (nextTilt.cfg.selector === '.card') body.classList.add('on-card');
       }
@@ -375,12 +395,14 @@ function initPointer() {
 
       const style = el.style;
 
-      // The glare and the lit rim are pseudo elements further down the
-      // tree and custom properties inherit, so they are written once here.
-      // Both consume these as a translate, not as a gradient position:
-      // moving a gradient's origin repaints the whole card every frame.
-      style.setProperty('--px', `${localX}px`);
-      style.setProperty('--py', `${localY}px`);
+      // Transforms on their own layers, so following the pointer is a
+      // composite, never a repaint of the card.
+      if (tilt.glare) {
+        const r = tilt.glareR;
+        tilt.glare.style.transform = `translate3d(${localX - r}px, ${localY - r}px, 0)`;
+      }
+      if (tilt.rim) tilt.rim.style.transform = `translate3d(${localX - 160}px, ${localY - 160}px, 0)`;
+
       style.setProperty('--rot-x', `${tilt.x}deg`);
       style.setProperty('--rot-y', `${tilt.y}deg`);
 
@@ -486,6 +508,27 @@ function initTabs() {
     pending = { leaving: current, target: panel, onEnd, timer };
     current.addEventListener('animationend', onEnd);
   }
+
+  // A link like lemonadep#coloros opens on that tab. Done before the
+  // listeners and without the exit animation, so the page simply arrives on
+  // the right panel.
+  function fromHash() {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (!hash) return;
+    const index = tabs.findIndex((t) => t.dataset.hash === hash);
+    if (index < 0) return;
+    finishPending();
+    tabs.forEach((t, i) => {
+      t.setAttribute('aria-selected', String(i === index));
+      t.tabIndex = i === index ? 0 : -1;
+      const p = document.getElementById(t.getAttribute('aria-controls'));
+      if (p) p.classList.toggle('is-active', i === index);
+    });
+    if (thumb) thumb.style.setProperty('--tab-index', String(index));
+  }
+
+  fromHash();
+  addEventListener('hashchange', fromHash);
 
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => select(index, false));

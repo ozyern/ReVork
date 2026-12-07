@@ -22,7 +22,6 @@
   --glass-edge-left: rgb(255 255 255 / 0.2);
   --glass-inset: inset 0 1px 1px rgb(255 255 255 / 0.15), inset 0 -1px 1px rgb(0 0 0 / 0.6);
   --glass-drop: 0 15px 35px -5px rgb(0 0 0 / 0.7);
-  --blur: 20px;
 
   --title-sheen: linear-gradient(110deg, #9ca3af 0%, #fff 20%, #e5e7eb 40%, #fff 60%, #9ca3af 100%);
   --aurora-1: rgb(14 165 233 / 0.08);
@@ -177,7 +176,7 @@ body {
     z-index: 9999;
     pointer-events: none;
     opacity: 0;
-    backface-visibility: hidden;
+    will-change: transform;
     transition: opacity 0.2s var(--ease);
   }
 
@@ -218,6 +217,7 @@ body {
     background: var(--spotlight);
     pointer-events: none;
     opacity: 0;
+    will-change: transform;
     transition: opacity 0.5s var(--ease);
   }
 
@@ -253,16 +253,10 @@ body {
      costs a phone a paint record per card, and the glare carries a
      mix-blend-mode, which pulls its whole stacking context off the
      compositor. So on touch they are not there at all. */
-  .pane::before,
   .pane::after,
-  .card::before,
-  .term-btn::before,
+  .lights,
   .shadow { display: none; }
 
-  /* A blur costs the GPU roughly its radius. Phones have the most pixels
-     per pane and the least to spend on them, and at this size 12 and 20
-     are indistinguishable. */
-  :root { --blur: 12px; }
 }
 
 /* ---------------------------------------------------------------
@@ -335,8 +329,7 @@ body {
   transform-style: preserve-3d;
   transition:
     transform 0.6s var(--ease-spring),
-    opacity 0.6s var(--ease),
-    filter 0.6s var(--ease);
+    opacity 0.6s var(--ease);
 }
 
 .card.is-tracking {
@@ -375,13 +368,14 @@ body.on-card .card.in-view:not(.is-tracking) {
 .dims {
   transition:
     opacity 0.6s var(--ease),
-    filter 0.6s var(--ease),
     transform 0.6s var(--ease);
 }
 
+/* Opacity and scale only. This used to blur as well, and a 0.6s blur
+   transition over the header (with the backdrop-filtered tab strip inside
+   it) on every card enter and leave was a visible hitch on its own. */
 body.on-card .dims {
-  opacity: 0.2;
-  filter: blur(4px);
+  opacity: 0.35;
   transform: scale(0.99);
 }
 
@@ -397,48 +391,80 @@ body.on-card .dims {
   background-image: var(--noise), var(--glass);
   background-size: 180px 180px, cover;
   box-shadow: var(--glass-inset), var(--glass-drop);
-  transform-style: preserve-3d;
-  backdrop-filter: blur(var(--blur));
-  -webkit-backdrop-filter: blur(var(--blur));
   transition:
     border-color 0.6s var(--ease),
     box-shadow 0.6s var(--ease),
     background-image 0.8s var(--ease);
 }
 
-/* Off-screen panes drop their backdrop-filter. With ~25 cards on a page
-   that is the difference between a smooth scroll and a slideshow. The
-   observer uses a fat rootMargin so the swap never happens on screen. */
-:where(html.js) .card:not(.in-view) .pane {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
+/* No backdrop-filter on the panes. All that sits behind a card is the
+   aurora and the cursor spotlight, both of them soft gradients that a blur
+   leaves looking the same - but both of them move, so every visible pane
+   had to be re-blurred on every frame, forever, even on an idle page. That
+   was most of the site's lag, and nearly all of it on phones. */
 
 .card.is-tracking .pane {
   border-top-color: var(--glass-edge-top);
   border-left-color: var(--glass-edge-left);
 }
 
-/* Lit rim that follows the pointer. */
-.pane::before {
-  content: "";
+/* Lit rim and soft glare that follow the pointer. revork.js puts a
+   .lights element inside the pane the first time a card is hovered, and
+   moves the two blobs with transforms. They used to be gradients whose
+   centre was a custom property, which repainted the whole card on every
+   pointer move (the glare through a blend mode, on top of that). The rim
+   also never showed: it sat over the pane's border, which the pane's own
+   overflow clips away. */
+.lights {
   position: absolute;
-  inset: -1px;
+  inset: 0;
   z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+
+.is-tracking > .pane > .lights { opacity: 1; transition-duration: 0.2s; }
+
+.glare,
+.rim > i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.glare {
+  width: 1000px;
+  height: 1000px;
+  background: radial-gradient(closest-side, var(--glare-1), var(--glare-2) 33%, transparent);
+}
+
+.term-btn .glare {
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), transparent);
+}
+
+.rim {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   padding: 1px;
   border-radius: inherit;
-  background: radial-gradient(400px circle at var(--px, 50%) var(--py, 50%), var(--edge-glare), transparent 40%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s var(--ease);
 }
 
-.card.is-tracking .pane::before,
-.term-btn.is-tracking .pane::before { opacity: 1; }
+.rim > i {
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(closest-side, var(--edge-glare), transparent);
+}
 
 /* One light sweep per hover-in, clipped by the pane. */
 .pane::after {
@@ -458,25 +484,6 @@ body.on-card .dims {
   left: 200%;
   transition: left 1s var(--ease);
 }
-
-/* Soft pointer glare. Sits on the card rather than inside the pane so it
-   is not clipped by the sweep's overflow, and reads --px/--py by
-   inheritance - the engine only ever writes them once, on the card. */
-.card::before,
-.term-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  border-radius: inherit;
-  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), var(--glare-1), var(--glare-2) 20%, transparent 60%);
-  mix-blend-mode: var(--glare-blend);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.6s var(--ease);
-}
-
-.card.is-tracking::before { opacity: 1; transition: none; }
 
 .shadow {
   position: absolute;
@@ -594,7 +601,9 @@ body.on-card .dims {
 .card.is-tracking .device-shot {
   animation: none;
   transform: translate3d(var(--trans-x), var(--trans-y), 60px) scale(1.05);
-  filter: drop-shadow(calc(var(--trans-x) * -1) calc(var(--trans-y) * -1 + 30px) 35px rgb(0 0 0 / 0.45));
+  /* Fixed, not tied to the tilt: a drop-shadow whose offset changes every
+     frame re-rasterises the whole render every frame. */
+  filter: drop-shadow(0 30px 35px rgb(0 0 0 / 0.45));
 }
 
 @keyframes bob {
@@ -789,12 +798,6 @@ body.on-card .dims {
   box-shadow: inset 0 1px 2px rgb(255 255 255 / 0.4), 0 15px 30px rgb(0 0 0 / 0.3);
 }
 
-.term-btn::before {
-  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgb(255 255 255 / 0.2), transparent 60%);
-  mix-blend-mode: normal;
-}
-
-.term-btn.is-tracking::before { opacity: 1; }
 
 .term-dots {
   position: relative;
@@ -1091,6 +1094,138 @@ body.on-card .dims {
 }
 
 /* ---------------------------------------------------------------
+   Release announcement
+   The home page pill, the flag on the device card it points at, and the
+   dot on the tab it opens. All three share the one blue, and the only
+   motion is an opacity pulse on the dot, so it costs the compositor
+   nothing.
+   --------------------------------------------------------------- */
+
+.announce {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1.1rem 0.55rem 0.8rem;
+  border: 1px solid rgb(96 165 250 / 0.3);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgb(59 130 246 / 0.14), rgb(59 130 246 / 0.04));
+  box-shadow: 0 0 30px rgb(59 130 246 / 0.12), inset 0 1px 1px rgb(255 255 255 / 0.08);
+  color: var(--fg-sub);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease), transform 0.5s var(--ease-spring);
+}
+
+.announce:hover {
+  border-color: rgb(96 165 250 / 0.6);
+  box-shadow: 0 0 40px rgb(59 130 246 / 0.25), inset 0 1px 1px rgb(255 255 255 / 0.12);
+  transform: translateY(-2px);
+}
+
+.announce:active { transform: scale(0.97); }
+
+.announce-dot {
+  position: relative;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #60a5fa;
+  box-shadow: 0 0 10px #60a5fa;
+}
+
+.announce-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid #60a5fa;
+  opacity: 0;
+  animation: announce-ping 2.4s var(--ease) infinite;
+}
+
+@keyframes announce-ping {
+  0%   { opacity: 0.8; transform: scale(0.6); }
+  80%, 100% { opacity: 0; transform: scale(1.6); }
+}
+
+.announce-tag {
+  flex: none;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #3b82f6;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.announce-text { min-width: 0; }
+.announce-text .os-coloros { font-size: 0.9rem; }
+
+.announce-arrow {
+  flex: none;
+  color: #60a5fa;
+  transition: transform 0.4s var(--ease-spring);
+}
+
+.announce:hover .announce-arrow { transform: translateX(4px); }
+
+[data-theme="light"] .announce {
+  border-color: rgb(37 99 235 / 0.3);
+  background: linear-gradient(135deg, rgb(59 130 246 / 0.12), rgb(59 130 246 / 0.03));
+  box-shadow: 0 6px 20px rgb(59 130 246 / 0.12);
+}
+
+[data-theme="light"] .announce-arrow { color: #2563eb; }
+
+@media (max-width: 640px) {
+  .announce { gap: 0.6rem; font-size: 0.72rem; }
+  .announce-text .os-coloros { font-size: 0.8rem; }
+}
+
+.device-flag {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.6rem;
+  border: 1px solid rgb(96 165 250 / 0.4);
+  border-radius: 999px;
+  background: rgb(59 130 246 / 0.15);
+  color: #93c5fd;
+  font-family: "Poppins", "Plus Jakarta Sans", "Jakarta Fallback", system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  pointer-events: none;
+  transform: translateZ(20px);
+}
+
+.device-flag .announce-dot { width: 6px; height: 6px; }
+
+[data-theme="light"] .device-flag { color: #1d4ed8; background: rgb(59 130 246 / 0.12); }
+
+.tab-new {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 0.4em;
+  border-radius: 50%;
+  background: #60a5fa;
+  box-shadow: 0 0 8px #60a5fa;
+  vertical-align: 0.35em;
+}
+
+/* Seen it: the dot goes once the tab is open. */
+.tab[aria-selected="true"] .tab-new { display: none; }
+
+/* ---------------------------------------------------------------
    Reveal on scroll
    JS adds .js to <html> and .shown as things enter the viewport.
    Without JS the initial state never applies, so content stays visible.
@@ -1164,15 +1299,17 @@ body.on-card .dims {
   position: absolute;
   inset: -50%;
   background:
-    radial-gradient(circle at 30% 40%, rgb(20 50 100 / 0.25), transparent 45%),
-    radial-gradient(circle at 70% 60%, rgb(10 30 70 / 0.2), transparent 45%),
-    radial-gradient(circle at 50% 50%, rgb(59 130 246 / 0.08), transparent 55%);
-  filter: blur(70px);
+    radial-gradient(circle at 30% 40%, rgb(20 50 100 / 0.25), rgb(20 50 100 / 0.08) 25%, transparent 50%),
+    radial-gradient(circle at 70% 60%, rgb(10 30 70 / 0.2), rgb(10 30 70 / 0.06) 25%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgb(59 130 246 / 0.08), transparent 60%);
+  /* The gradients carry their own falloff. A blur(70px) on a layer twice
+     the viewport, animated forever, was the downloads page's idle cost. */
+  will-change: transform, opacity;
   animation: haze-pulse 18s ease-in-out infinite alternate;
 }
 
 @media (max-width: 640px) {
-  .haze { inset: -20%; filter: blur(45px); }
+  .haze { inset: -20%; }
 }
 
 @keyframes haze-pulse {
@@ -1239,13 +1376,13 @@ body.on-card .dims {
   border: 1px solid rgb(255 255 255 / 0.12);
   border-top-color: rgb(255 255 255 / 0.35);
   border-radius: 24px;
-  background: linear-gradient(135deg, rgb(25 30 40 / 0.45), rgb(10 12 16 / 0.75));
+  background: linear-gradient(135deg, rgb(25 30 40 / 0.62), rgb(10 12 16 / 0.85));
   box-shadow:
     0 50px 100px -20px rgb(0 0 0 / 0.8),
     0 30px 60px -30px rgb(0 0 0 / 0.6),
     inset 0 1px 1px rgb(255 255 255 / 0.25);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  /* No backdrop-filter: the grid behind it scrolls forever, so the blur
+     had to be recomputed every frame. A denser fill reads the same. */
   transform-style: preserve-3d;
   transition: box-shadow 0.5s var(--ease), transform 0.6s var(--ease-spring);
 }
@@ -1564,6 +1701,9 @@ body.on-card .dims {
 
   .magnetic:hover { color: var(--fg-sub); }
 
+  .announce:hover { transform: none; }
+  .announce:hover .announce-arrow { transform: none; }
+
   .magnetic:hover .platter {
     border-color: transparent;
     background: none;
@@ -1619,7 +1759,7 @@ body.on-card .dims {
   .card.is-tracking { transform: none !important; }
 
   body.on-card .card:not(.is-tracking),
-  body.on-card .dims { opacity: 1; filter: none; transform: none; }
+  body.on-card .dims { opacity: 1; transform: none; }
 
   #cursor-dot,
   #cursor-ring,
