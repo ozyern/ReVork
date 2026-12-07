@@ -194,6 +194,7 @@ function refreshRunState() {
 }
 
 function choose(name, id, label) {
+  cancelLaunch();
   closeMenus();
   setField(fields[name], { enabled: true, text: label, lit: true });
 
@@ -256,7 +257,17 @@ document.addEventListener('keydown', (event) => {
  * Controls
  * ---------------------------------------------------------------- */
 
+// The fake fetch delay before redirecting. Kept so Clear can call it off,
+// and so a second click on Execute does not queue a second redirect.
+let launch = null;
+
+function cancelLaunch() {
+  clearTimeout(launch);
+  launch = null;
+}
+
 function reset() {
+  cancelLaunch();
   Object.assign(picked, { device: null, part: null, variant: null });
   setField(fields.device, { enabled: true, text: 'Select device...', lit: false });
   setField(fields.part, { enabled: false, text: 'Awaiting hardware...', lit: false });
@@ -272,6 +283,7 @@ document.getElementById('btn-clear').addEventListener('click', () => {
 });
 
 runButton.addEventListener('click', () => {
+  if (launch) return;
   if (!picked.device) return say('Error: missing --hardware parameter', 'glow-red');
   if (!picked.part) return say('Error: missing --format parameter', 'glow-red');
 
@@ -282,9 +294,11 @@ runButton.addEventListener('click', () => {
   frame.classList.remove('is-ready');
   say('wget -qO- fetching_payload...', 'glow-yellow');
 
-  setTimeout(() => {
+  launch = setTimeout(() => {
     say('200 OK: payload found. Redirecting.', 'glow-green');
-    setTimeout(() => {
+    launch = setTimeout(() => {
+      launch = null;
+      refreshRunState();
       location.href = url;
     }, 400);
   }, 600);

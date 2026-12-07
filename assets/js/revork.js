@@ -429,11 +429,31 @@ function initTabs() {
   const thumb = strip.querySelector('.tab-thumb');
   strip.style.setProperty('--tabs', String(tabs.length));
 
+  // The panel waiting to mount while another plays its exit, and the
+  // handler that will mount it. A second click inside that window used to
+  // find no active panel, mount its own straight away, and then have the
+  // first click's handler mount a second one on top.
+  let pending = null;
+
+  function finishPending() {
+    if (!pending) return;
+    const { leaving, onEnd, timer } = pending;
+    pending = null;
+    clearTimeout(timer);
+    leaving.removeEventListener('animationend', onEnd);
+    leaving.classList.remove('is-leaving');
+  }
+
   function select(index, focus) {
     const tab = tabs[index];
     const panel = document.getElementById(tab.getAttribute('aria-controls'));
-    const current = document.querySelector('.panel.is-active');
 
+    if (pending) {
+      if (pending.target === panel) return;
+      finishPending();
+    }
+
+    const current = document.querySelector('.panel.is-active');
     if (panel === current) return;
 
     tabs.forEach((t, i) => {
@@ -453,23 +473,31 @@ function initTabs() {
     // otherwise both are laid out at once and the page height jumps.
     current.classList.remove('is-active');
     current.classList.add('is-leaving');
-    current.addEventListener(
-      'animationend',
-      () => {
-        current.classList.remove('is-leaving');
-        panel.classList.add('is-active');
-      },
-      { once: true }
-    );
+
+    const onEnd = (event) => {
+      // Children run animations of their own and theirs bubble up here.
+      if (event && event.target !== current) return;
+      finishPending();
+      panel.classList.add('is-active');
+    };
+    // Backstop in case the exit never reports back (animation suppressed,
+    // tab backgrounded mid-exit): the stylesheet's exit is 160ms.
+    const timer = setTimeout(onEnd, 400);
+    pending = { leaving: current, target: panel, onEnd, timer };
+    current.addEventListener('animationend', onEnd);
   }
 
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => select(index, false));
     tab.addEventListener('keydown', (event) => {
-      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-      if (!step) return;
+      let next;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
       event.preventDefault();
-      select((index + step + tabs.length) % tabs.length, true);
+      select(next, true);
     });
   });
 }
