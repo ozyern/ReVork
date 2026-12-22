@@ -13,7 +13,7 @@ If you're here to flash a ROM, you want the website, not this repo.
 | Device | Codename | Model | OxygenOS 16 | ColorOS 16 | ColorOS 17 | realmeUI 7 |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
 | OnePlus 9 Pro | `lemonadep` | LE2123 | yes | yes | yes | yes |
-| OnePlus 9 | `lemonade` | LE2113 | yes | yes | — | yes |
+| OnePlus 9 | `lemonade` | LE2113 | yes | yes | yes | yes |
 | OnePlus 9R | `lemonades` | LE2101 | yes | yes | — | — |
 | OnePlus 8 Pro | `instantnoodlep` | IN2023 | yes | yes | — | — |
 | OnePlus 8T | `kebab` | KB2003 | yes | yes | — | — |
