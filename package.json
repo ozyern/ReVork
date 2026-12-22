@@ -9,7 +9,8 @@
     "watch": "tailwindcss -i src/revork.css -o assets/revork.css --watch",
     "serve": "http-server . -p 8080 -c-1",
     "images": "node tools/images.mjs",
-    "test": "node tools/smoke.mjs"
+    "test": "node tools/smoke.mjs",
+    "links": "node tools/links.mjs"
   },
   "devDependencies": {
     "http-server": "^14.1.1",

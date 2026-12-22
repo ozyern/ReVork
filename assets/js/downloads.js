@@ -82,11 +82,19 @@ function asset(file) {
  * ---------------------------------------------------------------- */
 
 const out = document.getElementById('cli-out');
+// Screen readers get the finished line here, not one letter at a time.
+const status = document.getElementById('cli-status');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 let typing;
 
 function say(text, tone = 'text-dim') {
   clearInterval(typing);
   out.className = `ml-1 truncate font-medium ${tone}`;
+  status.textContent = text;
+  if (still.matches) {
+    out.textContent = text;
+    return;
+  }
   out.textContent = '';
 
   let i = 0;
@@ -135,10 +143,12 @@ function fill(f, items) {
     const li = document.createElement('li');
     li.textContent = item.label;
     li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', 'false');
     li.tabIndex = -1;
     li.style.setProperty('--i', String(i));
     li.addEventListener('click', (event) => {
       event.stopPropagation();
+      Array.from(f.menu.children).forEach((el) => el.setAttribute('aria-selected', String(el === li)));
       choose(f.name, item.id, item.label);
     });
     f.menu.append(li);
@@ -150,7 +160,15 @@ function fill(f, items) {
 function wireKeys(f) {
   f.button.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'Enter' && event.key !== ' ') return;
-    if (!f.root.classList.contains('is-open')) return;
+    if (!f.root.classList.contains('is-open')) {
+      // Enter and Space already open it as a click; the arrow has to ask.
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        f.button.click();
+        f.menu.firstElementChild?.focus();
+      }
+      return;
+    }
     event.preventDefault();
     f.menu.firstElementChild?.focus();
   });
@@ -268,6 +286,7 @@ function cancelLaunch() {
 
 function reset() {
   cancelLaunch();
+  Array.from(fields.device.menu.children).forEach((el) => el.setAttribute('aria-selected', 'false'));
   Object.assign(picked, { device: null, part: null, variant: null });
   setField(fields.device, { enabled: true, text: 'Select device...', lit: false });
   setField(fields.part, { enabled: false, text: 'Awaiting hardware...', lit: false });
@@ -311,4 +330,7 @@ fill(
   Object.entries(CATALOG).map(([id, device]) => ({ id, label: device.name }))
 );
 
-setTimeout(() => say('init revork_shell... done. awaiting --hardware'), 900);
+// Unless someone has been quick enough to pick a device already.
+setTimeout(() => {
+  if (!typing) say('init revork_shell... done. awaiting --hardware');
+}, 900);

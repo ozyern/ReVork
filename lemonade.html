@@ -7,6 +7,7 @@
 <meta name="description" content="Download ported OxygenOS 16, ColorOS 16 and realmeUI 7 builds for the OnePlus 9 (LE2113, lemonade).">
 <link rel="canonical" href="https://ozyern.me/lemonade">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="OnePlus 9 | ReVork Downloads">
@@ -18,10 +19,7 @@
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Poppins:wght@600&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Poppins:wght@600&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+<link rel="preload" as="font" href="assets/fonts/plus-jakarta-sans.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/revork.css">
 
 <script>
@@ -36,6 +34,9 @@
   }
 </script>
 <script type="module" src="assets/js/revork.js"></script>
+<script type="speculationrules">
+{ "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+</script>
 </head>
 
 <body class="relative flex flex-col items-center p-6 sm:p-14">
@@ -53,7 +54,7 @@
 <main class="z-10 mb-32 mt-8 w-full max-w-4xl sm:mt-12">
 
   <nav class="dims reveal mb-14 flex w-full items-center justify-between sm:mb-20">
-    <a href="index" class="magnetic group -ml-6 flex items-center gap-3 rounded-full px-6 py-3 sm:gap-4">
+    <a href="./" class="magnetic group -ml-6 flex items-center gap-3 rounded-full px-6 py-3 sm:gap-4">
       <span class="platter"></span>
       <span class="relative z-10 text-2xl transition-transform duration-300 group-hover:-translate-x-1 sm:text-3xl" aria-hidden="true">&larr;</span>
       <span class="relative z-10 text-[10px] font-extrabold uppercase tracking-[0.5em] sm:text-xs">Devices</span>
@@ -67,11 +68,11 @@
 
     <div class="tabs flex w-full max-w-md" role="tablist" aria-label="Firmware family" data-tabs>
       <span class="tab-thumb" aria-hidden="true"></span>
-      <button type="button" role="tab" id="tab-oos" aria-controls="panel-oos" aria-selected="true" tabindex="0"
+      <button type="button" role="tab" id="tab-oos" aria-controls="panel-oos" aria-selected="true" tabindex="0" data-hash="oxygenos"
               class="tab flex-1 py-4 text-[10px] font-extrabold uppercase tracking-[0.4em] sm:py-5 sm:text-xs">OxygenOS</button>
-      <button type="button" role="tab" id="tab-cos" aria-controls="panel-cos" aria-selected="false" tabindex="-1"
+      <button type="button" role="tab" id="tab-cos" aria-controls="panel-cos" aria-selected="false" tabindex="-1" data-hash="coloros"
               class="tab flex-1 py-4 text-[10px] font-extrabold uppercase tracking-[0.4em] sm:py-5 sm:text-xs">ColorOS</button>
-      <button type="button" role="tab" id="tab-ext" aria-controls="panel-ext" aria-selected="false" tabindex="-1"
+      <button type="button" role="tab" id="tab-ext" aria-controls="panel-ext" aria-selected="false" tabindex="-1" data-hash="extras"
               class="tab flex-1 py-4 text-[10px] font-extrabold uppercase tracking-[0.4em] sm:py-5 sm:text-xs">Extras</button>
     </div>
   </header>
@@ -145,19 +146,6 @@
         <div class="layer flex flex-col">
           <h3 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-title">OxygenOS 16.0</h3>
           <p class="mt-1 font-mono text-[11px] tracking-[0.08em] text-sub sm:mt-2 sm:text-base sm:tracking-widest">Android 16 • 16.0.3.503 • Stable</p>
-        </div>
-        <span class="arrow text-3xl sm:text-5xl" aria-hidden="true">&darr;</span>
-      </a>
-    </div>
-
-    <h2 class="dims mt-8 sm:mt-12 mb-1 pl-6 text-[10px] font-extrabold uppercase tracking-[0.5em] text-sub sm:pl-8 sm:text-xs">OxygenOS 15 Builds</h2>
-    <div class="flex flex-col gap-4 sm:gap-6">
-      <a class="card reveal flex items-center justify-between p-8 sm:p-10" href="https://sourceforge.net/projects/reimagine/files/OxygenOS%2015/15.0.0.864/ota_full-LE2113_15.0.0.864.zip/download" target="_blank" rel="noopener">
-        <span class="shadow"></span>
-        <span class="pane"></span>
-        <div class="layer flex flex-col">
-          <h3 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-title">OxygenOS 15</h3>
-          <p class="mt-1 font-mono text-[11px] tracking-[0.08em] text-sub sm:mt-2 sm:text-base sm:tracking-widest">Android 15 • 15.0.0.864 • Firmware</p>
         </div>
         <span class="arrow text-3xl sm:text-5xl" aria-hidden="true">&darr;</span>
       </a>

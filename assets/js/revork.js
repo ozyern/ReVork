@@ -25,9 +25,10 @@ const lerp = (from, to, t) => from + (to - from) * t;
 
 function initCleanUrl() {
   if (!location.protocol.startsWith('http')) return;
-  if (!location.pathname.endsWith('.html')) return;
 
-  const short = location.pathname.replace(/(?:index)?\.html$/, '');
+  const short = location.pathname.replace(/(\/)index$|(?:index)?\.html$/, '$1');
+  if (short === location.pathname) return;
+
   history.replaceState(null, '', short + location.search + location.hash);
 }
 
@@ -42,6 +43,8 @@ function initTheme() {
   const root = document.documentElement;
   const sync = () => {
     const dark = root.dataset.theme !== 'light';
+    // Browser chrome (the address bar on phones) follows the page.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#f5f5f7');
     button.setAttribute('aria-pressed', String(!dark));
     button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
   };
@@ -513,7 +516,7 @@ function initTabs() {
   // listeners and without the exit animation, so the page simply arrives on
   // the right panel.
   function fromHash() {
-    const hash = decodeURIComponent(location.hash.slice(1));
+    const hash = location.hash.slice(1);
     if (!hash) return;
     const index = tabs.findIndex((t) => t.dataset.hash === hash);
     if (index < 0) return;
@@ -527,11 +530,21 @@ function initTabs() {
     if (thumb) thumb.style.setProperty('--tab-index', String(index));
   }
 
+  // Keep the open tab in the address, so a reload, the back button or a
+  // shared link lands on it. Replaced, not pushed: tabs are not pages.
+  function remember(index) {
+    const { hash } = tabs[index].dataset;
+    if (hash) history.replaceState(history.state, '', `#${hash}`);
+  }
+
   fromHash();
   addEventListener('hashchange', fromHash);
 
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => select(index, false));
+    tab.addEventListener('click', () => {
+      select(index, false);
+      remember(index);
+    });
     tab.addEventListener('keydown', (event) => {
       let next;
       if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
@@ -541,6 +554,7 @@ function initTabs() {
       else return;
       event.preventDefault();
       select(next, true);
+      remember(next);
     });
   });
 }

@@ -47,7 +47,7 @@ for (const page of pages) {
   };
 
   for (const script of document.querySelectorAll('script[src]')) {
-    const src = script.getAttribute('src');
+    const src = script.getAttribute('src').replace(/^\//, '');
     if (src.startsWith('http')) continue;
     check(page, `script exists: ${src}`, existsSync(src));
     try {
@@ -64,7 +64,8 @@ for (const page of pages) {
     const raw = el.getAttribute('src') || el.getAttribute('srcset') || el.getAttribute('href');
     if (!raw || /^(https?:|mailto:|#|data:)/.test(raw)) continue;
     const path = raw.split(/[?#]/)[0];
-    const file = path.includes('.') ? path : `${path}.html`;
+    const local = path.replace(/^\.?\//, '') || 'index';
+    const file = local.includes('.') ? local : `${local}.html`;
     check(page, `asset resolves: ${raw}`, existsSync(file));
   }
 
@@ -87,6 +88,8 @@ for (const page of pages) {
     const last = tabs[tabs.length - 1];
     last.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
     check(page, 'clicking a tab selects it', last.getAttribute('aria-selected') === 'true');
+    check(page, 'every tab has a hash', tabs.every((t) => t.dataset.hash));
+    check(page, 'tab is remembered in the address', window.location.hash === `#${last.dataset.hash}`);
   }
 
   // Drawers.
@@ -121,6 +124,10 @@ for (const page of pages) {
     check(page, 'clear resets execute', !document.getElementById('btn-run').classList.contains('is-ready'));
     check(page, 'clear relocks variant', document.getElementById('btn-variant').disabled);
   }
+
+  // The same build twice is always a copy-paste slip.
+  const builds = [...document.querySelectorAll('a.card[target]')].map((a) => a.href);
+  check(page, 'no duplicate builds', new Set(builds).size === builds.length);
 
   window.close();
 }

@@ -7,6 +7,8 @@
    --------------------------------------------------------------- */
 
 :root {
+  color-scheme: dark;
+
   --ease: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-bounce: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -46,6 +48,8 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
+
   --bg: #f5f5f7;
   --fg: #1d1d1f;
   --fg-muted: rgb(0 0 0 / 0.4);
@@ -74,6 +78,35 @@
   --cursor-edge: rgb(0 0 0 / 0.2);
   --spotlight: radial-gradient(circle, rgb(0 0 0 / 0.03), rgb(0 0 0 / 0.01) 30%, transparent 60%);
   --pulse: rgb(0 0 0 / 0.05);
+}
+
+/* ---------------------------------------------------------------
+   Fonts
+   Served from here rather than Google Fonts: no third-party stylesheet,
+   no two extra connections, and the text face can be preloaded. Latin
+   subsets; the first two are variable, so one file covers every weight.
+   Licences (OFL) are next to the files.
+   --------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("fonts/poppins-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
 }
 
 /* ---------------------------------------------------------------
@@ -946,7 +979,18 @@ body.on-card .dims {
 }
 
 .drawer.open { grid-template-rows: 1fr; }
-.drawer > div { overflow: hidden; }
+/* visibility as well as height: a closed drawer's links were still in the
+   tab order, so the keyboard disappeared into cards nobody could see. */
+.drawer > div { overflow: hidden; visibility: hidden; transition: visibility 0s 0.6s; }
+.drawer.open > div { visibility: visible; transition-delay: 0s; }
+
+/* Without the script nothing can open these, so they start open. */
+html:not(.js) .panel { display: flex; }
+html:not(.js) .drawer { grid-template-rows: 1fr; }
+html:not(.js) .drawer > div { visibility: visible; }
+html:not(.js) .drawer-inner { padding: 1.5rem 0 0.5rem; }
+html:not(.js) .drawer-inner .card { opacity: 1; translate: none; scale: none; }
+html:not(.js) :is([data-tabs], [data-drawer], [data-theme-toggle]) { display: none; }
 
 .drawer-inner {
   display: flex;
@@ -1000,6 +1044,10 @@ body.on-card .dims {
 
 .sheen {
   display: inline-block;
+  /* The gradient is only painted inside the box, and at these line heights
+     the box stops short of a descender: the g in "Packages." was cut off. */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
   background: var(--title-sheen);
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -1173,6 +1221,7 @@ body.on-card .dims {
 }
 
 .announce:hover .announce-arrow { transform: translateX(4px); }
+.announce[href^="#"]:hover .announce-arrow { transform: translateY(3px); }
 
 [data-theme="light"] .announce {
   border-color: rgb(37 99 235 / 0.3);
@@ -1540,6 +1589,9 @@ body.on-card .dims {
   opacity: 1;
   visibility: visible;
   transform: translateY(0) scale(1);
+  /* visibility is not animated on the way in: until the first frame of that
+     the items were still hidden, and the arrow keys could not reach them. */
+  transition: opacity 0.25s var(--ease), transform 0.4s var(--ease-bounce);
 }
 
 .field-menu li {
@@ -1632,7 +1684,8 @@ body.on-card .dims {
   position: absolute;
   inset: -50%;
   background: linear-gradient(45deg, transparent, rgb(255 255 255 / 0.9), transparent);
-  transform: rotate(45deg) translateY(-100%);
+  /* Far enough that the band clears the corner of a wide button at rest. */
+  transform: rotate(45deg) translateY(-250%);
   transition: transform 0.6s var(--ease-bounce);
 }
 
@@ -1641,7 +1694,7 @@ body.on-card .dims {
   box-shadow: 0 15px 30px rgb(255 255 255 / 0.35), 0 0 25px rgb(255 255 255 / 0.5), inset 0 1px 1px #fff;
 }
 
-.btn-run:hover::after { transform: rotate(45deg) translateY(100%); }
+.btn-run:hover::after { transform: rotate(45deg) translateY(250%); }
 .btn-run:active { transform: scale(0.95); }
 
 .btn-clear {
@@ -1702,7 +1755,8 @@ body.on-card .dims {
   .magnetic:hover { color: var(--fg-sub); }
 
   .announce:hover { transform: none; }
-  .announce:hover .announce-arrow { transform: none; }
+  .announce:hover .announce-arrow,
+  .announce[href^="#"]:hover .announce-arrow { transform: none; }
 
   .magnetic:hover .platter {
     border-color: transparent;

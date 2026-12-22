@@ -1,22 +1,22 @@
 # ReVork
 
 Source for [ozyern.me](https://ozyern.me) — the download site for ReVork, a set of
-ported OxygenOS 16 and ColorOS 16 builds for OnePlus 8 and 9 series phones.
+ported OxygenOS 16, ColorOS 16 and ColorOS 17 builds for OnePlus 8 and 9 series phones.
 
-It's a static site. Seven HTML pages, one stylesheet, two scripts, no framework and
+It's a static site. Eight HTML pages, one stylesheet, two scripts, no framework and
 no server. GitHub Pages serves the repository root as-is.
 
 If you're here to flash a ROM, you want the website, not this repo.
 
 ## Supported devices
 
-| Device | Codename | Model | OxygenOS 16 | ColorOS 16 | realmeUI 7 |
-| --- | --- | --- | :---: | :---: | :---: |
-| OnePlus 9 Pro | `lemonadep` | LE2123 | yes | yes | yes |
-| OnePlus 9 | `lemonade` | LE2113 | yes | yes | yes |
-| OnePlus 9R | `lemonades` | LE2101 | yes | yes | — |
-| OnePlus 8 Pro | `instantnoodlep` | IN2023 | yes | yes | — |
-| OnePlus 8T | `kebab` | KB2003 | yes | yes | — |
+| Device | Codename | Model | OxygenOS 16 | ColorOS 16 | ColorOS 17 | realmeUI 7 |
+| --- | --- | --- | :---: | :---: | :---: | :---: |
+| OnePlus 9 Pro | `lemonadep` | LE2123 | yes | yes | yes | yes |
+| OnePlus 9 | `lemonade` | LE2113 | yes | yes | — | yes |
+| OnePlus 9R | `lemonades` | LE2101 | yes | yes | — | — |
+| OnePlus 8 Pro | `instantnoodlep` | IN2023 | yes | yes | — | — |
+| OnePlus 8T | `kebab` | KB2003 | yes | yes | — | — |
 
 ROM builds are hosted on SourceForge; recovery images and `super_empty.img` payloads
 come from this repo's GitHub releases. The site only links to them.
@@ -36,6 +36,7 @@ src/revork.css        stylesheet source — edit this one
 assets/revork.css     built output — committed, do not edit by hand
 assets/js/revork.js   theme, cursor physics, reveals, tabs, drawers
 assets/js/downloads.js  the download terminal and its file catalogue
+assets/fonts/         self-hosted fonts and their licences
 assets/src/           full-size device renders (sources for the build)
 tools/                image pipeline + smoke tests
 ```
@@ -91,6 +92,9 @@ go inside the `.drawer` above the "show more" button.
 
 Files in the download terminal live in one object at the top of
 `assets/js/downloads.js`. Anything with a `variants` map gets a third dropdown.
+
+`npm run links` checks every SourceForge and GitHub link on the site. Run it before
+publishing a build: it needs the network, so CI does not.
 
 ## Adding a device image
 

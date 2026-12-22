@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | ReVork</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
+
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+<link rel="preload" as="font" href="/assets/fonts/plus-jakarta-sans.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/revork.css">
+
+<script>
+  // Inline and blocking on purpose: both of these have to land before the
+  // first paint or you get a flash of the wrong theme / a reveal that has
+  // already finished by the time the observer starts watching.
+  document.documentElement.classList.add('js');
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem('revork-theme') || 'dark';
+  } catch (e) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+</script>
+<script type="module" src="/assets/js/revork.js"></script>
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-WLJ7DVSZW7');
+  // Fetched once the page is up, so it never competes with the first paint.
+  addEventListener('load', () => {
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-WLJ7DVSZW7';
+    document.head.append(tag);
+  });
+</script>
+<script type="speculationrules">
+{ "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
+</script>
+</head>
+
+<body class="relative flex flex-col items-center justify-center p-6 text-center sm:p-14">
+
+<div id="spotlight"></div>
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<div class="absolute right-5 top-5 z-50 sm:right-8 sm:top-8">
+  <button type="button" class="theme-switch" data-theme-toggle></button>
+</div>
+
+<main class="z-10 flex flex-col items-center">
+  <p class="mb-5 text-[10px] font-extrabold uppercase tracking-[0.4em] text-dim sm:text-xs">Error 404</p>
+  <h1 class="mb-6 text-5xl font-bold tracking-tighter text-title sm:text-7xl lg:text-8xl">Not <span class="sheen">Found.</span></h1>
+  <p class="mb-10 text-sub">There is no page at this address.</p>
+  <a href="/" class="announce">All devices <span class="announce-arrow" aria-hidden="true">&rarr;</span></a>
+</main>
+
+</body>
+</html>

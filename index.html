@@ -7,10 +7,11 @@
 <meta name="description" content="Ported OxygenOS 16, ColorOS 16 and now ColorOS 17 builds for the OnePlus 9, 9 Pro, 9R, 8 Pro and 8T. Pick your device to see every available build.">
 <link rel="canonical" href="https://ozyern.me/">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="ReVork">
-<meta property="og:description" content="Ported OxygenOS 16 and ColorOS 16 builds for OnePlus flagships.">
+<meta property="og:description" content="Ported OxygenOS 16, ColorOS 16 and ColorOS 17 builds for OnePlus flagships.">
 <meta property="og:url" content="https://ozyern.me/">
 <meta property="og:image" content="https://ozyern.me/assets/apple-touch-icon.png">
 <meta name="twitter:card" content="summary">
@@ -19,10 +20,7 @@
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap"></noscript>
+<link rel="preload" as="font" href="assets/fonts/plus-jakarta-sans.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/revork.css">
 
 <script>
@@ -38,12 +36,21 @@
 </script>
 <script type="module" src="assets/js/revork.js"></script>
 
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-WLJ7DVSZW7"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag() { dataLayer.push(arguments); }
   gtag('js', new Date());
   gtag('config', 'G-WLJ7DVSZW7');
+  // Fetched once the page is up, so it never competes with the first paint.
+  addEventListener('load', () => {
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-WLJ7DVSZW7';
+    document.head.append(tag);
+  });
+</script>
+<script type="speculationrules">
+{ "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
 </script>
 </head>
 
@@ -88,7 +95,7 @@
     </a>
   </header>
 
-  <div class="flex w-full max-w-[1150px] flex-wrap justify-center gap-x-10 gap-y-16">
+  <div id="devices" class="flex w-full max-w-[1150px] scroll-mt-10 flex-wrap justify-center gap-x-10 gap-y-16">
 
     <a href="lemonadep" class="card device-card reveal w-full flex-none sm:w-[320px] lg:w-[340px]">
       <span class="ambient"></span>
