@@ -5,7 +5,7 @@
   "license": "MIT",
   "repository": "github:ozyern/ReVork",
   "scripts": {
-    "build": "tailwindcss -i src/revork.css -o assets/revork.css --minify",
+    "build": "tailwindcss -i src/revork.css -o assets/revork.css --minify && node tools/stamp.mjs",
     "watch": "tailwindcss -i src/revork.css -o assets/revork.css --watch",
     "serve": "http-server . -p 8080 -c-1",
     "images": "node tools/images.mjs",

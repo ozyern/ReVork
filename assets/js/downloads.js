@@ -173,6 +173,11 @@ function wireKeys(f) {
     f.menu.firstElementChild?.focus();
   });
 
+  // Tabbing out closes it. A click elsewhere is handled on the document.
+  f.root.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !f.root.contains(event.relatedTarget)) closeMenus();
+  });
+
   f.menu.addEventListener('keydown', (event) => {
     const items = Array.from(f.menu.children);
     const at = items.indexOf(document.activeElement);
@@ -332,5 +337,5 @@ fill(
 
 // Unless someone has been quick enough to pick a device already.
 setTimeout(() => {
-  if (!typing) say('init revork_shell... done. awaiting --hardware');
+  if (!status.textContent) say('init revork_shell... done. awaiting --hardware');
 }, 900);

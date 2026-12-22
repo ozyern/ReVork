@@ -19,13 +19,15 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
 <link rel="preload" as="font" href="assets/fonts/plus-jakarta-sans.woff2" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/revork.css">
+<link rel="stylesheet" href="assets/revork.css?v=eca768f0">
 
 <script>
   document.documentElement.classList.add('js');
+  // If the script never arrives, show everything rather than an empty page.
+  addEventListener('load', () => window.revorkReady || document.documentElement.classList.remove('js'));
 </script>
-<script type="module" src="assets/js/revork.js"></script>
-<script type="module" src="assets/js/downloads.js"></script>
+<script type="module" src="assets/js/revork.js?v=36ab7333"></script>
+<script type="module" src="assets/js/downloads.js?v=95d845a2"></script>
 
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -97,36 +99,36 @@
           <div class="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-3">
 
             <div class="field" id="field-device" style="z-index: 30">
-              <label class="mb-2 ml-1 block text-[9px] font-extrabold uppercase tracking-[0.2em] text-gray-400 sm:text-[10px]" for="btn-device">Target hardware</label>
-              <button type="button" class="field-btn" id="btn-device" aria-expanded="false" aria-haspopup="listbox">
-                <span class="field-label truncate text-dim">Select device...</span>
+              <label class="mb-2 ml-1 block text-[9px] font-extrabold uppercase tracking-[0.2em] text-gray-400 sm:text-[10px]" id="label-device" for="btn-device">Target hardware</label>
+              <button type="button" class="field-btn" id="btn-device" aria-labelledby="label-device value-device" aria-expanded="false" aria-haspopup="listbox">
+                <span id="value-device" class="field-label truncate text-dim">Select device...</span>
                 <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
-              <ul class="field-menu" role="listbox" aria-labelledby="btn-device"></ul>
+              <ul class="field-menu" role="listbox" aria-labelledby="label-device"></ul>
             </div>
 
             <div class="field" id="field-part" style="z-index: 20">
-              <label class="mb-2 ml-1 block text-[9px] font-extrabold uppercase tracking-[0.2em] text-gray-400 sm:text-[10px]" for="btn-part">Component</label>
-              <button type="button" class="field-btn" id="btn-part" aria-expanded="false" aria-haspopup="listbox" disabled>
-                <span class="field-label truncate text-dim">Awaiting hardware...</span>
+              <label class="mb-2 ml-1 block text-[9px] font-extrabold uppercase tracking-[0.2em] text-gray-400 sm:text-[10px]" id="label-part" for="btn-part">Component</label>
+              <button type="button" class="field-btn" id="btn-part" aria-labelledby="label-part value-part" aria-expanded="false" aria-haspopup="listbox" disabled>
+                <span id="value-part" class="field-label truncate text-dim">Awaiting hardware...</span>
                 <svg class="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
-              <ul class="field-menu" role="listbox" aria-labelledby="btn-part"></ul>
+              <ul class="field-menu" role="listbox" aria-labelledby="label-part"></ul>
             </div>
 
             <div class="field" id="field-variant" style="z-index: 10">
-              <label class="mb-2 ml-1 block text-[9px] font-extrabold uppercase tracking-[0.2em] text-gray-400 sm:text-[10px]" for="btn-variant">Variant</label>
-              <button type="button" class="field-btn" id="btn-variant" aria-expanded="false" aria-haspopup="listbox" disabled>
-                <span class="field-label truncate text-dim">Locked</span>
+              <label class="mb-2 ml-1 block text-[9px] font-extrabold uppercase tracking-[0.2em] text-gray-400 sm:text-[10px]" id="label-variant" for="btn-variant">Variant</label>
+              <button type="button" class="field-btn" id="btn-variant" aria-labelledby="label-variant value-variant" aria-expanded="false" aria-haspopup="listbox" disabled>
+                <span id="value-variant" class="field-label truncate text-dim">Locked</span>
                 <svg class="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
-              <ul class="field-menu" role="listbox" aria-labelledby="btn-variant"></ul>
+              <ul class="field-menu" role="listbox" aria-labelledby="label-variant"></ul>
             </div>
 
           </div>
@@ -151,7 +153,7 @@
   </div>
 </main>
 
-<footer class="hairline z-10 mt-10 flex w-full max-w-5xl flex-col items-center gap-5 pb-8 pt-6 text-[10px] font-extrabold uppercase tracking-[0.4em] text-gray-500 sm:mt-16 sm:flex-row sm:justify-between sm:gap-0 sm:pb-10 sm:pt-8 sm:text-xs">
+<footer class="hairline z-10 mt-10 flex w-full max-w-5xl flex-col items-center gap-5 pb-8 pt-6 text-[10px] font-extrabold uppercase tracking-[0.4em] text-gray-400 sm:mt-16 sm:flex-row sm:justify-between sm:gap-0 sm:pb-10 sm:pt-8 sm:text-xs">
   <span>&copy; 2026 ReVork</span>
   <nav class="flex gap-4 sm:gap-6">
     <a href="https://github.com/ozyern/ReVork" target="_blank" rel="noopener" class="magnetic rounded-full px-5 py-3 sm:px-6">

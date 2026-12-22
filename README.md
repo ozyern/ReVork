@@ -57,6 +57,10 @@ otherwise the class silently does nothing:
 npm run build
 ```
 
+The build also stamps each page with a hash of the CSS and scripts it loads, so
+visitors never get a new page with an old cached script. **Run it after editing
+anything in `assets/js/` too.**
+
 CI runs the same build and fails if the committed CSS doesn't match, so a forgotten
 rebuild gets caught before it ships.
 

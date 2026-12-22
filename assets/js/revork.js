@@ -60,6 +60,22 @@ function initTheme() {
     sync();
   });
 
+  // The theme can change on another page: the back button may bring this one
+  // back exactly as it was left, and a second tab never reloads at all.
+  const adopt = () => {
+    let saved;
+    try {
+      saved = localStorage.getItem('revork-theme');
+    } catch {
+      return;
+    }
+    if (!saved || saved === root.dataset.theme) return;
+    root.dataset.theme = saved;
+    sync();
+  };
+  addEventListener('pageshow', (event) => event.persisted && adopt());
+  addEventListener('storage', (event) => event.key === 'revork-theme' && adopt());
+
   sync();
 }
 
@@ -207,6 +223,11 @@ function initPointer() {
   let over = null;
   let overDirty = false;
 
+  // The page can move under a pointer that is holding still, and no
+  // pointermove says so. The next frame looks up what is there now.
+  let scrolled = false;
+  let inside = false;
+
   const tilt = { el: null, cfg: null, rect: null, x: 0, y: 0, toX: 0, toY: 0, glare: null, rim: null, glareR: 0 };
   const magnet = { el: null, cfg: null, rect: null, x: 0, y: 0, toX: 0, toY: 0 };
 
@@ -256,6 +277,7 @@ function initPointer() {
 
       px = event.clientX;
       py = event.clientY;
+      inside = true;
 
       if (!awake) {
         awake = true;
@@ -284,19 +306,23 @@ function initPointer() {
   function remeasure() {
     tilt.rect = null;
     magnet.rect = null;
-    if (tilt.el || magnet.el) start();
+    if (!inside) return;
+    scrolled = true;
+    start();
   }
 
   addEventListener('scroll', remeasure, { passive: true });
   addEventListener('resize', remeasure, { passive: true });
 
   addEventListener('blur', () => {
+    over = null;
     releaseTilt();
     releaseMagnet();
   });
 
   document.addEventListener('pointerleave', () => {
     body.classList.remove('cursor-on');
+    inside = false;
     over = null;
     overDirty = true;
     releaseTilt();
@@ -364,11 +390,23 @@ function initPointer() {
     const dt = last ? Math.min(now - last, 50) : 16.667;
     last = now;
 
+    if (scrolled) {
+      scrolled = false;
+      const under = inside ? document.elementFromPoint(px, py) : null;
+      if (under !== over) {
+        over = under;
+        overDirty = true;
+      }
+    }
     if (overDirty) rebind();
 
     // Deferred from a scroll or a resize.
     if (tilt.el && !tilt.rect) tilt.rect = tilt.el.getBoundingClientRect();
-    if (magnet.el && !magnet.rect) magnet.rect = magnet.el.getBoundingClientRect();
+    if (magnet.el && !magnet.rect) {
+      // Measured mid-pull, so take the pull back out or it feeds itself.
+      const { left, top, width, height } = magnet.el.getBoundingClientRect();
+      magnet.rect = { left: left - magnet.x, top: top - magnet.y, width, height };
+    }
 
     let busy = false;
 
@@ -384,7 +422,6 @@ function initPointer() {
     if (spotlight) spotlight.style.transform = `translate3d(${rx - 600}px, ${ry - 600}px, 0)`;
 
     if (tilt.el) {
-      busy = true;
       const { rect, cfg, el } = tilt;
       const localX = px - rect.left;
       const localY = py - rect.top;
@@ -395,6 +432,8 @@ function initPointer() {
       const ease = approach(0.15, dt);
       tilt.x = lerp(tilt.x, tilt.toX, ease);
       tilt.y = lerp(tilt.y, tilt.toY, ease);
+      // Once it has caught up with a resting pointer there is nothing to do.
+      if (Math.abs(tilt.toX - tilt.x) > 0.005 || Math.abs(tilt.toY - tilt.y) > 0.005) busy = true;
 
       const style = el.style;
 
@@ -426,7 +465,6 @@ function initPointer() {
     }
 
     if (magnet.el) {
-      busy = true;
       const { rect, cfg } = magnet;
       magnet.toX = (px - (rect.left + rect.width / 2)) * cfg.x;
       magnet.toY = (py - (rect.top + rect.height / 2)) * cfg.y;
@@ -434,6 +472,7 @@ function initPointer() {
       const ease = approach(0.25, dt);
       magnet.x = lerp(magnet.x, magnet.toX, ease);
       magnet.y = lerp(magnet.y, magnet.toY, ease);
+      if (Math.abs(magnet.toX - magnet.x) > 0.05 || Math.abs(magnet.toY - magnet.y) > 0.05) busy = true;
       magnet.el.style.transform = `translate3d(${magnet.x}px, ${magnet.y}px, 0)`;
     }
 
@@ -589,5 +628,8 @@ initTheme();
 initReveal();
 initTabs();
 initDrawers();
+// Everything needed to see and reach the content is up. Without this the
+// inline script in the page head drops back to the no-script layout.
+window.revorkReady = true;
 initSheen();
 if (!stillness.matches) initPointer();

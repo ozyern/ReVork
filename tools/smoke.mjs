@@ -47,7 +47,7 @@ for (const page of pages) {
   };
 
   for (const script of document.querySelectorAll('script[src]')) {
-    const src = script.getAttribute('src').replace(/^\//, '');
+    const src = script.getAttribute('src').replace(/^\//, '').split('?')[0];
     if (src.startsWith('http')) continue;
     check(page, `script exists: ${src}`, existsSync(src));
     try {
@@ -57,6 +57,7 @@ for (const page of pages) {
     }
   }
 
+  check(page, 'content is not left hidden', window.revorkReady === true);
   check(page, 'no script errors', errors.length === 0, errors.join(' | '));
 
   // Local assets and page links must resolve to a real file.

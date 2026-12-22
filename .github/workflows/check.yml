@@ -20,8 +20,9 @@ jobs:
       # assets/revork.css is committed because Pages serves the repo as-is.
       # Rebuild it here and fail if the result differs, which is what happens
       # when someone adds a utility class to a page and forgets `npm run build`.
+      # The build also stamps the pages with a hash of each script and stylesheet.
       - run: npm run build
-      - name: assets/revork.css is up to date
-        run: git diff --exit-code -- assets/revork.css
+      - name: built files are up to date
+        run: git diff --exit-code
 
       - run: npm test
